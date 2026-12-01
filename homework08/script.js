@@ -4,8 +4,8 @@
    HMWK 8 - Correlation, the Two Regression Lines and Independence.
    Exercise 1: Pearson correlation, least-squares lines of Y on X and of X on Y,
                check of r = sign(b) * sqrt(b * b') on any dataset of two variables.
-   Exercise 2: independence implies uncorrelatedness; simulation of an independent
-               model and of a dependent but uncorrelated model.
+   Exercise 2: independence implies uncorrelatedness; sample correlation in an
+               independent model and in a dependent but uncorrelated model.
    Pure JavaScript, no external libraries.
    ===================================================================== */
 
@@ -193,7 +193,6 @@ function plot(canvas, o) {
   });
 }
 
-const fnColor = (j) => `hsl(${(j * 47) % 360}, 60%, 42%)`;
 const PAL = { main: "#2c3e50", green: "#18bc9c", red: "#e74c3c", orange: "#e67e22", blue: "#7fb3d5" };
 
 const $ = (id) => document.getElementById(id);
@@ -315,42 +314,19 @@ function regress(x, y) {
   return {
     n, mx, my, Sxx, Syy, Sxy, sx, sy, sxy: Sxy / (n - 1), r, a, b, ap, bp, gm,
     SSE, SSR, SST: Syy, R2: SSR / Syy, bz: zxy / zxx,
-    angle: (Math.atan2(1 - r * r, 2 * Math.abs(r)) * 180) / Math.PI,   // angle between the lines in standard units
   };
-}
-
-// Random bivariate normal datasets for the identity check of Section 1.5
-function randomBatch(seed, count = 1000) {
-  const rng = mulberry32((seed ^ 0x9E3779B9) >>> 0), z = normalGen(rng), out = [];
-  let maxGm = 0, maxProd = 0;
-  for (let k = 0; k < count; k++) {
-    const n = 5 + Math.floor(rng() * 196), rho = -0.99 + 1.98 * rng();
-    const mx = -10 + 20 * rng(), my = -10 + 20 * rng(), sx = 0.1 + 9.9 * rng(), sy = 0.1 + 9.9 * rng();
-    const x = new Float64Array(n), y = new Float64Array(n);
-    for (let i = 0; i < n; i++) {
-      const z1 = z(), z2 = z();
-      x[i] = mx + sx * z1; y[i] = my + sy * (rho * z1 + Math.sqrt(1 - rho * rho) * z2);
-    }
-    const res = regress(x, y);
-    if (!res) continue;
-    maxGm = Math.max(maxGm, Math.abs(res.r - res.gm));
-    maxProd = Math.max(maxProd, Math.abs(res.b * res.bp - res.r * res.r));
-    out.push(res);
-  }
-  return { list: out, maxGm, maxProd };
 }
 
 /* ---- Exercise 2: independent model and dependent but uncorrelated model ---- */
 
 const NS = [10, 30, 100, 300, 1000, 3000];
-const VAR_B = 10.25 / 2.25;                   // asymptotic variance of sqrt(n) * r in model B
-const R2_B = 2 / Math.sqrt(2 * 2.25);         // population corr(X^2, Y) in model B
+const VAR_B = 10.25 / 2.25;                   // asymptotic variance of sqrt(n) * r in model B (sd about 2.13 / sqrt(n))
 
 // One sample of size n: model "A" (X ~ N(0,1), Y ~ Exp(1) independent) or "B" (Y = X^2 + 0.5 eps)
-function sampleModel(model, n, z, rng, x, y, x2) {
+function sampleModel(model, n, z, rng, x, y) {
   for (let i = 0; i < n; i++) {
     const xi = z();
-    x[i] = xi; x2[i] = xi * xi;
+    x[i] = xi;
     y[i] = model === "A" ? -Math.log(1 - rng()) : xi * xi + 0.5 * z();
   }
 }
@@ -358,15 +334,15 @@ function sampleModel(model, n, z, rng, x, y, x2) {
 async function runIndependence(cfg) {
   const rng = mulberry32(cfg.seed), z = normalGen(rng), rows = [];
   for (const n of NS) {
-    const x = new Float64Array(n), y = new Float64Array(n), x2 = new Float64Array(n), row = { n };
+    const x = new Float64Array(n), y = new Float64Array(n), row = { n };
     for (const model of ["A", "B"]) {
-      const r = new Float64Array(cfg.m), rq = new Float64Array(cfg.m);
+      const r = new Float64Array(cfg.m);
       for (let k = 0; k < cfg.m; k++) {
-        sampleModel(model, n, z, rng, x, y, x2);
-        r[k] = corr(x, y); rq[k] = corr(x2, y);
+        sampleModel(model, n, z, rng, x, y);
+        r[k] = corr(x, y);
       }
-      const s = meanSd(r), sq = meanSd(rq);
-      row[model] = { meanR: s.mean, sdR: s.sd, meanRq: sq.mean, sdRq: sq.sd };
+      const s = meanSd(r);
+      row[model] = { meanR: s.mean, sdR: s.sd };
     }
     rows.push(row);
     await tick();
@@ -374,8 +350,8 @@ async function runIndependence(cfg) {
   // one sample of size 500 per model for the scatter plots
   const rng2 = mulberry32((cfg.seed + 1) >>> 0), z2 = normalGen(rng2), demo = {};
   for (const model of ["A", "B"]) {
-    const n = 500, x = new Float64Array(n), y = new Float64Array(n), x2 = new Float64Array(n);
-    sampleModel(model, n, z2, rng2, x, y, x2);
+    const n = 500, x = new Float64Array(n), y = new Float64Array(n);
+    sampleModel(model, n, z2, rng2, x, y);
     demo[model] = { x, y, reg: regress(x, y) };
   }
   return { rows, demo };
@@ -470,51 +446,25 @@ function renderDataset(data, res, key, cfg) {
   $("dDiff").textContent = ge(Math.abs(res.gm - res.r));
 }
 
-function renderMulti(cfg, currentKey, currentRes, batch) {
+function renderMulti(cfg, currentKey, currentRes) {
+  const row = (name, res) => [name, fmtInt(res.n), f6(res.r), g(res.b), g(res.bp), f6(res.gm), ge(Math.abs(res.r - res.gm))];
   const rows = [];
   for (const key of ["normal", "quad", "ans1", "ans2", "ans3", "ans4"]) {
-    const d = presetData(key, cfg), res = regress(d.x, d.y);
-    rows.push([PRESET_NAMES[key] + (key === currentKey ? " (current)" : ""), fmtInt(res.n), f6(res.r), g(res.b), g(res.bp), f6(res.gm),
-      ge(Math.abs(res.r - res.gm)), res.angle.toFixed(1) + "&deg;"]);
+    const d = presetData(key, cfg);
+    rows.push(row(PRESET_NAMES[key] + (key === currentKey ? " (current)" : ""), regress(d.x, d.y)));
   }
-  if (currentKey === "custom") {
-    const res = currentRes;
-    rows.push(["Custom (current)", fmtInt(res.n), f6(res.r), g(res.b), g(res.bp), f6(res.gm), ge(Math.abs(res.r - res.gm)), res.angle.toFixed(1) + "&deg;"]);
-  }
+  if (currentKey === "custom") rows.push(row("Custom (current)", currentRes));
   $("multiTable").innerHTML = table(
-    ["Dataset", "n", "r", "b", "b&prime;", "sign(b)&radic;(b b&prime;)", "|r &minus; sign(b)&radic;(b b&prime;)|", "Angle between the lines (standard units)"], rows, "compact");
-  $("multiNote").innerHTML =
-    `Random datasets (${fmtInt(batch.list.length)}): largest |r &minus; sign(b)&radic;(b b&prime;)| = ${ge(batch.maxGm)}, largest |b b&prime; &minus; r&sup2;| = ${ge(batch.maxProd)}. ` +
-    `The four Anscombe datasets have the same r and almost the same lines (y &asymp; 3 + 0.5x) although their scatter plots differ completely.`;
-
-  plot($("cvIdentity"), {
-    title: "r against the signed geometric mean", xlabel: "r", ylabel: "sign(b) √(b b′)", xmin: -1, xmax: 1, ymin: -1, ymax: 1,
-    series: [
-      { name: "random datasets", color: PAL.main, line: false, markers: true, size: 2, alpha: 0.7, pts: batch.list.map((r) => [r.r, r.gm]) },
-      { name: "diagonal", color: PAL.red, width: 1.5, dash: true, pts: [[-1, -1], [1, 1]] },
-    ],
-  });
-  const theory = [];
-  for (let i = -200; i <= 200; i++) {
-    const r = i / 200;
-    theory.push([r, (Math.atan2(1 - r * r, 2 * Math.abs(r)) * 180) / Math.PI]);
-  }
-  plot($("cvAngle"), {
-    title: "Angle between the two lines (standard units)", xlabel: "r", ylabel: "angle (degrees)", xmin: -1, xmax: 1, ymin: 0, ymax: 95,
-    series: [
-      { name: "tan θ = (1 − r²)/(2|r|)", color: PAL.red, width: 1.5, dash: true, pts: theory },
-      { name: "random datasets", color: PAL.main, line: false, markers: true, size: 2, alpha: 0.7, pts: batch.list.map((r) => [r.r, r.angle]) },
-    ],
-  });
+    ["Dataset", "n", "r", "b", "b&prime;", "sign(b)&radic;(b b&prime;)", "|r &minus; sign(b)&radic;(b b&prime;)|"], rows, "compact");
 }
 
 function renderIndependence(res, cfg) {
   const cell = (v, t) => `${g(v, 3)} <span class="text-muted">[${g(t, 3)}]</span>`;
   $("indTable").innerHTML = table(
-    ["n", "A: mean r(X, Y)", "A: sd r(X, Y)", "A: mean r(X&sup2;, Y)", "B: mean r(X, Y)", "B: sd r(X, Y)", "B: mean r(X&sup2;, Y)"],
+    ["n", "A: mean of r", "A: sd of r", "B: mean of r", "B: sd of r"],
     res.rows.map((r) => [fmtInt(r.n),
-      cell(r.A.meanR, 0), cell(r.A.sdR, 1 / Math.sqrt(r.n)), cell(r.A.meanRq, 0),
-      cell(r.B.meanR, 0), cell(r.B.sdR, Math.sqrt(VAR_B / r.n)), cell(r.B.meanRq, R2_B)]), "compact");
+      cell(r.A.meanR, 0), cell(r.A.sdR, 1 / Math.sqrt(r.n)),
+      cell(r.B.meanR, 0), cell(r.B.sdR, Math.sqrt(VAR_B / r.n))]), "compact");
   const se10 = res.rows[0].B.sdR / Math.sqrt(cfg.m);
   $("indNote").innerHTML =
     `Each row uses ${fmtInt(cfg.m)} samples per model. The Monte Carlo standard error of a mean is the sd divided by &radic;m (for example ${g(se10, 2)} for model B at n = 10), ` +
@@ -523,25 +473,6 @@ function renderIndependence(res, cfg) {
   const A = res.demo.A, B = res.demo.B;
   plotWithLines($("cvIndA"), A.x, A.y, A.reg, `Model A: independent, r = ${A.reg.r.toFixed(3)}`, "X ~ N(0, 1)", "Y ~ Exp(1)");
   plotWithLines($("cvIndB"), B.x, B.y, B.reg, `Model B: Y = X² + 0.5ε, r = ${B.reg.r.toFixed(3)}`, "X ~ N(0, 1)", "Y");
-
-  plot($("cvIndSd"), {
-    title: "Standard deviation of r(X, Y)", xlabel: "n (log scale)", ylabel: "sd of r", xlog: true, ylog: true,
-    series: [
-      { name: "A simulated", color: PAL.main, width: 2, markers: true, pts: res.rows.map((r) => [r.n, r.A.sdR]) },
-      { name: "A theory 1/√n", color: PAL.main, width: 1.5, dash: true, pts: res.rows.map((r) => [r.n, 1 / Math.sqrt(r.n)]) },
-      { name: "B simulated", color: PAL.orange, width: 2, markers: true, pts: res.rows.map((r) => [r.n, r.B.sdR]) },
-      { name: "B theory 2.13/√n", color: PAL.orange, width: 1.5, dash: true, pts: res.rows.map((r) => [r.n, Math.sqrt(VAR_B / r.n)]) },
-    ],
-  });
-  plot($("cvIndSq"), {
-    title: "Mean of r(X², Y)", xlabel: "n (log scale)", ylabel: "mean of r(X², Y)", xlog: true, ymin: -0.1, ymax: 1,
-    series: [
-      { name: "A simulated", color: PAL.main, width: 2, markers: true, pts: res.rows.map((r) => [r.n, r.A.meanRq]) },
-      { name: "B simulated", color: PAL.orange, width: 2, markers: true, pts: res.rows.map((r) => [r.n, r.B.meanRq]) },
-      { name: "theory (0 and 0.943)", color: PAL.red, width: 1.5, dash: true, pts: [[NS[0], 0], [NS[NS.length - 1], 0]] },
-      { color: PAL.red, width: 1.5, dash: true, pts: [[NS[0], R2_B], [NS[NS.length - 1], R2_B]] },
-    ],
-  });
 }
 
 
@@ -591,7 +522,7 @@ async function run() {
   const t0 = performance.now();
   try {
     renderDataset(data, res, cfg.key, cfg);
-    renderMulti(cfg, cfg.key, res, randomBatch(cfg.seed));
+    renderMulti(cfg, cfg.key, res);
     $("simStatus").textContent = `Done in ${((performance.now() - t0) / 1000).toFixed(1)} s.`;
   } catch (err) {
     showMsg("jsError", "Error during the computation: " + err.message);
