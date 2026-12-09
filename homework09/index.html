@@ -55,10 +55,6 @@
         &nbsp; f<sub>k</sub>(t) = &lambda;<sup>k</sup> t<sup>k&minus;1</sup> e<sup>&minus;&lambda;t</sup> / (k &minus; 1)!, &nbsp;
         F<sub>k</sub>(t) = 1 &minus; &sum;<sub>j=0</sub><sup>k&minus;1</sup> e<sup>&minus;&lambda;t</sup> (&lambda;t)<sup>j</sup>/j!, &nbsp; E[T<sub>k</sub>] = k/&lambda;, &nbsp; Var T<sub>k</sub> = k/&lambda;&sup2;
       </div>
-      <div class="alert alert-secondary small">
-        <strong>Reading of the assignment.</strong> &ldquo;Distribution of the arrival times&rdquo; is read as the distribution of the k-th arrival time T<sub>k</sub> for fixed k (shown for several k).
-        Another common reading, the arrival times conditioned on N(t) = n (distributed as the order statistics of n uniform points on [0, t]), is not treated here.
-      </div>
 
       <h3 class="h5">1.2 Proof of the theoretical results</h3>
       <p><strong>Step 1 &mdash; first arrival.</strong> T<sub>1</sub> = S<sub>1</sub> exceeds t exactly when there is no arrival in [0, t]:</p>
@@ -183,10 +179,10 @@
     <!-- ===== EXERCISE 2 ===== -->
     <section class="mb-5">
       <h2 class="h4">Exercise 2 &mdash; Regression with a Parabola and the Coefficient of Determination</h2>
-      <div class="alert alert-secondary small">
-        <strong>Reading of the assignment.</strong> &ldquo;The regression exercise&rdquo; is the least-squares exercise of HMWK 8 (same datasets), repeated with the model y = a + bx + cx&sup2;.
-        &ldquo;The Pearson correlation coefficient&rdquo; is read as r = r(x, y), whose square is R&sup2; of the straight line; Section 2.2 also shows that R&sup2; of the parabola is always the square of another Pearson coefficient, r(y, &ycirc;).
-      </div>
+      <p>
+        The least-squares regression is repeated with the parabola y = a + bx + cx&sup2; in place of the straight line,
+        and its R&sup2; is compared with the square of the Pearson coefficient r = r(x, y).
+      </p>
 
       <h3 class="h5">2.1 Least-squares parabola</h3>
       <p><strong>Problem.</strong> Find a, b, c that minimise</p>
@@ -201,7 +197,7 @@
       </div>
       <p>
         <strong>Step 2 &mdash; eliminating a.</strong> Write w<sub>i</sub> = x<sub>i</sub>&sup2;. The first equation divided by n gives a = y&#772; &minus; b x&#772; &minus; c w&#772;.
-        Substituting into the other two and using centred sums S<sub>uv</sub> = &sum; (u<sub>i</sub> &minus; u&#772;)(v<sub>i</sub> &minus; v&#772;), as in HMWK 8:
+        Substituting into the other two and using centred sums S<sub>uv</sub> = &sum; (u<sub>i</sub> &minus; u&#772;)(v<sub>i</sub> &minus; v&#772;):
       </p>
       <div class="eq">
         S<sub>xx</sub> b + S<sub>xw</sub> c = S<sub>xy</sub><br>
@@ -214,7 +210,7 @@
       <p>
         <strong>Step 4 &mdash; existence and uniqueness.</strong> By the Cauchy&ndash;Schwarz inequality D &ge; 0, with D = 0 exactly when x<sub>i</sub>&sup2; is an affine function of x<sub>i</sub> on the data, that is when there are at most two distinct x values (a non-zero polynomial of degree 2 has at most two roots).
         With at least three distinct x values the Hessian 2X<sup>T</sup>X (X with columns 1, x, x&sup2;) is positive definite, SSE is strictly convex and the solution is its unique minimum.
-        With c = 0 the problem reduces to the straight line of HMWK 8.
+        With c = 0 the problem reduces to the least-squares straight line.
         The code solves the same equations after centring and scaling x, which avoids the loss of precision of the raw sums &sum; x<sub>i</sub><sup>4</sup>.
       </p>
 
@@ -234,7 +230,7 @@
         r(y, &ycirc;)&sup2; = SSR&sup2; / (SST &middot; SSR) = SSR/SST = R&sup2;
       </div>
       <p>
-        For the straight line &ycirc; = a + bx is an affine function of x, so r(y, &ycirc;) = &plusmn;r(x, y) and R&sup2;<sub>line</sub> = r&sup2; (HMWK 8).
+        For the straight line &ycirc; = a + bx is an affine function of x, so r(y, &ycirc;) = &plusmn;r(x, y) and R&sup2;<sub>line</sub> = r&sup2;.
         For the parabola &ycirc; = a + bx + cx&sup2; is not affine in x when c &ne; 0: R&sup2;<sub>par</sub> is the square of the correlation between y and the fitted values (the multiple correlation coefficient), not of r(x, y).
       </p>
 
@@ -267,7 +263,7 @@
       <h3 class="h5">2.3 Straight line and parabola on a dataset</h3>
       <p>
         Choose a dataset or paste any dataset of two variables in the text box (one pair <code>x, y</code> per line; lines starting with # are ignored); editing the box switches the choice to <em>Custom</em>.
-        The datasets are those of HMWK 8; the simulated ones use the seeded generator:
+        The simulated datasets use the seeded generator:
       </p>
       <ul class="small">
         <li><em>Bivariate normal:</em> X ~ N(5, 2&sup2;), Y ~ N(10, 3&sup2;), correlation &rho;: E[Y | X] is linear, so the population gain of the parabola is 0.</li>
@@ -398,10 +394,6 @@
     <!-- ===== REFERENCES ===== -->
     <section class="mb-5">
       <h2 class="h4">References</h2>
-      <p class="small text-muted">
-        The two exercises come from the assignment; the datasets of Exercise 2 are those of HMWK 8. All simulations, tables, charts and checks on this page are computed by the code in your browser.
-        The proofs and the comparisons are the author&rsquo;s own analysis; the sources below support the definitions and the standard results. All are secondary sources (course notes and online lessons).
-      </p>
 
       <h3 class="h6 mt-3">Poisson process</h3>
       <ul class="small">
