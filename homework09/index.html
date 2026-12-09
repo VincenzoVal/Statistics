@@ -175,7 +175,68 @@
         </div>
       </div>
     </section>
+        <!-- ===== EXERCISE 1.B ===== -->
+    <section class="mb-5">
+      <h2 class="h4">Exercise 1.B &mdash; The Cauchy&ndash;Schwarz and H&ouml;lder Inequalities</h2>
 
+      <h3 class="h5">1.B.1 Cauchy&ndash;Schwarz inequality</h3>
+      <div class="eq">
+        <strong>Theorem.</strong> For x, y &isin; &#8477;<sup>n</sup>, with x&middot;y = &sum;<sub>i</sub> x<sub>i</sub>y<sub>i</sub> and &Vert;x&Vert; = &radic;(x&middot;x):
+        &nbsp; |x&middot;y| &le; &Vert;x&Vert; &Vert;y&Vert;, &nbsp; with equality if and only if x and y are linearly dependent.
+      </div>
+      <p><strong>Step 1 &mdash; trivial case.</strong> If y = 0 both sides are 0 and y = 0&middot;x, so the statement holds. Assume y &ne; 0.</p>
+      <p><strong>Step 2 &mdash; a non-negative quadratic.</strong> For every real t, the squared norm of x &minus; ty is non-negative:</p>
+      <div class="eq">
+        0 &le; &Vert;x &minus; t y&Vert;&sup2; = (x &minus; t y)&middot;(x &minus; t y) = &Vert;x&Vert;&sup2; &minus; 2t (x&middot;y) + t&sup2; &Vert;y&Vert;&sup2;
+      </div>
+      <p><strong>Step 3 &mdash; discriminant.</strong> A quadratic in t with positive leading coefficient &Vert;y&Vert;&sup2; that is never negative has at most one real root, so its discriminant is not positive:</p>
+      <div class="eq">
+        4 (x&middot;y)&sup2; &minus; 4 &Vert;x&Vert;&sup2; &Vert;y&Vert;&sup2; &le; 0 &nbsp;&nbsp; &rArr; &nbsp;&nbsp; (x&middot;y)&sup2; &le; &Vert;x&Vert;&sup2; &Vert;y&Vert;&sup2; &nbsp;&nbsp; &rArr; &nbsp;&nbsp; |x&middot;y| &le; &Vert;x&Vert; &Vert;y&Vert;
+      </div>
+      <p>
+        <strong>Step 4 &mdash; equality.</strong> Equality means discriminant 0, so the quadratic has a root t<sub>0</sub> with &Vert;x &minus; t<sub>0</sub>y&Vert; = 0, that is x = t<sub>0</sub>y.
+        Conversely, if x = t<sub>0</sub>y then |x&middot;y| = |t<sub>0</sub>| &Vert;y&Vert;&sup2; = &Vert;x&Vert; &Vert;y&Vert;. This proves the theorem.
+        The same argument applied to E[(X &minus; tY)&sup2;] &ge; 0 gives the probabilistic version (E[XY])&sup2; &le; E[X&sup2;] E[Y&sup2;].
+      </p>
+
+      <h3 class="h5">1.B.2 Normalisation of the correlation coefficient</h3>
+      <p>Apply the inequality to the centred data vectors u = (x<sub>i</sub> &minus; x&#772;) and v = (y<sub>i</sub> &minus; y&#772;), for which u&middot;v = S<sub>xy</sub>, &Vert;u&Vert;&sup2; = S<sub>xx</sub> and &Vert;v&Vert;&sup2; = S<sub>yy</sub>:</p>
+      <div class="eq">
+        |S<sub>xy</sub>| &le; &radic;(S<sub>xx</sub> S<sub>yy</sub>) &nbsp;&nbsp; &rArr; &nbsp;&nbsp; &minus;1 &le; r = S<sub>xy</sub> / &radic;(S<sub>xx</sub> S<sub>yy</sub>) &le; 1
+      </div>
+      <p>
+        So r is the cosine of the angle between u and v. |r| = 1 exactly when v = t<sub>0</sub>u, that is when all points lie on the line y &minus; y&#772; = t<sub>0</sub>(x &minus; x&#772;), with the sign of r equal to the sign of t<sub>0</sub>.
+        With X &minus; &mu;<sub>X</sub> and Y &minus; &mu;<sub>Y</sub> in place of u and v, the probabilistic version gives |&rho;<sub>XY</sub>| &le; 1 in the same way.
+        The inequality is also what makes D = S<sub>xx</sub>S<sub>ww</sub> &minus; S<sub>xw</sub>&sup2; &ge; 0 in Section 2.1.
+      </p>
+
+      <h3 class="h5">1.B.3 H&ouml;lder&rsquo;s inequality (optional part)</h3>
+      <div class="eq">
+        <strong>Theorem.</strong> Let p, q &gt; 1 with 1/p + 1/q = 1. For x, y &isin; &#8477;<sup>n</sup>:
+        &nbsp; |x&middot;y| &le; &sum;<sub>i</sub> |x<sub>i</sub>y<sub>i</sub>| &le; &Vert;x&Vert;<sub>p</sub> &Vert;y&Vert;<sub>q</sub>, &nbsp;&nbsp;
+        &Vert;x&Vert;<sub>p</sub> = (&sum;<sub>i</sub> |x<sub>i</sub>|<sup>p</sup>)<sup>1/p</sup>
+      </div>
+      <p>For p = q = 2 it is the Cauchy&ndash;Schwarz inequality. The first inequality is the triangle inequality for sums.</p>
+      <p><strong>Step 1 &mdash; Young&rsquo;s inequality.</strong> For a, b &ge; 0, ab &le; a<sup>p</sup>/p + b<sup>q</sup>/q. If a or b is 0 this is obvious. Otherwise, since the logarithm is concave and 1/p + 1/q = 1:</p>
+      <div class="eq">
+        ln( a<sup>p</sup>/p + b<sup>q</sup>/q ) &ge; (1/p) ln a<sup>p</sup> + (1/q) ln b<sup>q</sup> = ln a + ln b = ln(ab)
+      </div>
+      <p>and the logarithm is increasing. Equality holds when a<sup>p</sup> = b<sup>q</sup>.</p>
+      <p>
+        <strong>Step 2 &mdash; normalisation.</strong> If &Vert;x&Vert;<sub>p</sub> = 0 or &Vert;y&Vert;<sub>q</sub> = 0, one vector is zero and both sides are 0.
+        Otherwise set a<sub>i</sub> = |x<sub>i</sub>|/&Vert;x&Vert;<sub>p</sub> and b<sub>i</sub> = |y<sub>i</sub>|/&Vert;y&Vert;<sub>q</sub>, so that &sum; a<sub>i</sub><sup>p</sup> = &sum; b<sub>i</sub><sup>q</sup> = 1.
+      </p>
+      <p><strong>Step 3 &mdash; summing Young&rsquo;s inequality</strong> over i:</p>
+      <div class="eq">
+        &sum;<sub>i</sub> a<sub>i</sub>b<sub>i</sub> &le; (1/p) &sum;<sub>i</sub> a<sub>i</sub><sup>p</sup> + (1/q) &sum;<sub>i</sub> b<sub>i</sub><sup>q</sup> = 1/p + 1/q = 1
+        &nbsp;&nbsp; &rArr; &nbsp;&nbsp; &sum;<sub>i</sub> |x<sub>i</sub>y<sub>i</sub>| &le; &Vert;x&Vert;<sub>p</sub> &Vert;y&Vert;<sub>q</sub>
+      </div>
+      <p>
+        Multiplying back by &Vert;x&Vert;<sub>p</sub>&Vert;y&Vert;<sub>q</sub> gives the theorem. The second inequality is an equality when |x<sub>i</sub>|<sup>p</sup>/&Vert;x&Vert;<sub>p</sub><sup>p</sup> = |y<sub>i</sub>|<sup>q</sup>/&Vert;y&Vert;<sub>q</sub><sup>q</sup> for every i.
+        The limiting case p = 1, q = &infin; reads &sum; |x<sub>i</sub>y<sub>i</sub>| &le; max<sub>i</sub>|y<sub>i</sub>| &middot; &sum; |x<sub>i</sub>|.
+        For random variables the same steps give E|XY| &le; (E|X|<sup>p</sup>)<sup>1/p</sup> (E|Y|<sup>q</sup>)<sup>1/q</sup>.
+      </p>
+    </section>
     <!-- ===== EXERCISE 2 ===== -->
     <section class="mb-5">
       <h2 class="h4">Exercise 2 &mdash; Regression with a Parabola and the Coefficient of Determination</h2>
@@ -208,7 +269,7 @@
         <strong>c = (S<sub>xx</sub>S<sub>wy</sub> &minus; S<sub>xw</sub>S<sub>xy</sub>) / D, &nbsp;&nbsp; b = (S<sub>ww</sub>S<sub>xy</sub> &minus; S<sub>xw</sub>S<sub>wy</sub>) / D, &nbsp;&nbsp; a = y&#772; &minus; b x&#772; &minus; c w&#772;</strong>
       </div>
       <p>
-        <strong>Step 4 &mdash; existence and uniqueness.</strong> By the Cauchy&ndash;Schwarz inequality D &ge; 0, with D = 0 exactly when x<sub>i</sub>&sup2; is an affine function of x<sub>i</sub> on the data, that is when there are at most two distinct x values (a non-zero polynomial of degree 2 has at most two roots).
+        <strong>Step 4 &mdash; existence and uniqueness.</strong> By the Cauchy&ndash;Schwarz inequality (Exercise 1.B) D &ge; 0, with D = 0 exactly when x<sub>i</sub>&sup2; is an affine function of x<sub>i</sub> on the data, that is when there are at most two distinct x values (a non-zero polynomial of degree 2 has at most two roots).
         With at least three distinct x values the Hessian 2X<sup>T</sup>X (X with columns 1, x, x&sup2;) is positive definite, SSE is strictly convex and the solution is its unique minimum.
         With c = 0 the problem reduces to the least-squares straight line.
         The code solves the same equations after centring and scaling x, which avoids the loss of precision of the raw sums &sum; x<sub>i</sub><sup>4</sup>.
@@ -358,6 +419,12 @@
         The k-th arrival has occurred by time t exactly when N(t) &ge; k, so F<sub>k</sub>(t) is a Poisson tail probability, whose derivative telescopes to the Erlang density.
         Independent increments make the joint density of T<sub>1</sub>, &hellip;, T<sub>n</sub> equal to &lambda;<sup>n</sup>e<sup>&minus;&lambda;t<sub>n</sub></sup>, which in the interarrival variables factorises into independent exponential densities (Section 1.2).
       </p>
+      
+      <h3 class="h6 mt-3">Why does the Cauchy&ndash;Schwarz inequality normalise r, and how does H&ouml;lder&rsquo;s inequality generalise it?</h3>
+      <p>
+        r is the inner product of the centred data vectors divided by the product of their lengths, and the Cauchy&ndash;Schwarz inequality states that this ratio, the cosine of the angle between them, lies in [&minus;1, 1], with |r| = 1 only for collinear points (Section 1.B.2).
+        H&ouml;lder&rsquo;s inequality replaces the Euclidean norms with the conjugate norms &Vert;&middot;&Vert;<sub>p</sub> and &Vert;&middot;&Vert;<sub>q</sub>, 1/p + 1/q = 1, and reduces to Cauchy&ndash;Schwarz for p = q = 2 (Section 1.B.3).
+      </p>
 
       <h3 class="h6 mt-3">How does R&sup2; of the parabola differ from the linear case?</h3>
       <p>
@@ -384,6 +451,7 @@
             <li><strong>Interarrival times.</strong> In a Poisson process with rate &lambda; they are independent Exp(&lambda;), with mean 1/&lambda;.</li>
             <li><strong>Arrival times.</strong> T<sub>k</sub> ~ Erlang(k, &lambda;), with mean k/&lambda; and variance k/&lambda;&sup2;, because {T<sub>k</sub> &le; t} = {N(t) &ge; k}.</li>
             <li><strong>Simulation.</strong> Independent short slots with arrival probability &lambda;&delta; reproduce both distributions within the Monte Carlo error.</li>
+            <li><strong>Cauchy&ndash;Schwarz.</strong> |x&middot;y| &le; &Vert;x&Vert;&Vert;y&Vert; gives &minus;1 &le; r &le; 1, with |r| = 1 only for collinear data; H&ouml;lder&rsquo;s inequality is its generalisation to conjugate exponents p, q.</li>
             <li><strong>R&sup2; of the parabola.</strong> R&sup2; = SSR/SST = r(y, &ycirc;)&sup2; &ge; r(x, y)&sup2;, with gain c&sup2;&sum;v<sub>i</sub>&sup2;/SST.</li>
             <li><strong>Coincidence with r&sup2;.</strong> Only when c = 0; with curved data the gap can be close to 1, and adjusted R&sup2; is needed to compare models of different size.</li>
           </ul>
@@ -400,7 +468,12 @@
         <li class="mb-2 text-break">R. G. Gallager, <em>Discrete Stochastic Processes</em>, draft of the 2nd edition, Chapter 2 &ldquo;Poisson processes&rdquo; (interarrival times, Erlang density of the arrival epochs, relation to the Bernoulli process), MIT OpenCourseWare 6.262, 2011. <a href="https://www.ocw.mit.edu/courses/6-262-discrete-stochastic-processes-spring-2011/resources/mit6_262s11_chap02" target="_blank" rel="noopener">https://www.ocw.mit.edu/courses/6-262-discrete-stochastic-processes-spring-2011/resources/mit6_262s11_chap02</a></li>
         <li class="mb-2 text-break">R. G. Gallager, <em>Lecture 4: Poisson (the perfect arrival process)</em>, slides, MIT OpenCourseWare 6.262, 2011. <a href="https://www.ocw.mit.edu/courses/6-262-discrete-stochastic-processes-spring-2011/resources/lecture-4-poisson-the-perfect-arrival-process" target="_blank" rel="noopener">https://www.ocw.mit.edu/courses/6-262-discrete-stochastic-processes-spring-2011/resources/lecture-4-poisson-the-perfect-arrival-process</a></li>
       </ul>
-
+      
+      <h3 class="h6 mt-3">Inequalities</h3>
+      <ul class="small">
+      <li class="mb-2 text-break">B. Weber, <em>Young&rsquo;s, Minkowski&rsquo;s, and H&ouml;lder&rsquo;s inequalities</em>, lecture notes, Math 361, University of Pennsylvania, 2011. <a href="https://www2.math.upenn.edu/~brweber/Courses/2011/Math361/Notes/YMandH.pdf" target="_blank" rel="noopener">https://www2.math.upenn.edu/~brweber/Courses/2011/Math361/Notes/YMandH.pdf</a></li>
+      </ul>
+      
       <h3 class="h6 mt-3">Polynomial regression and the coefficient of determination</h3>
       <ul class="small">
         <li class="mb-2 text-break">Penn State Department of Statistics, <em>STAT 501 Regression Methods</em>, Lesson 1 &ldquo;Simple Linear Regression&rdquo;, Section 1.5 &ldquo;The Coefficient of Determination, R&sup2;&rdquo;. <a href="https://online.stat.psu.edu/stat501/Lesson01" target="_blank" rel="noopener">https://online.stat.psu.edu/stat501/Lesson01</a></li>
