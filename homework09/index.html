@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Statistics - HMWK 9</title>
+
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootswatch@5.3.3/dist/flatly/bootstrap.min.css">
+  <link rel="stylesheet" href="../assets/css/custom.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <nav class="navbar navbar-expand-lg bg-primary" data-bs-theme="dark">
+    <div class="container">
+      <span class="navbar-brand brand-statico">Statistics 2026/2027</span>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menu">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="menu">
+        <ul class="navbar-nav ms-auto">
+          <li class="nav-item"><a class="nav-link" href="../">Home</a></li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container py-4">
+
+    <h1 class="mb-1">HMWK 9 &mdash; The Poisson Process and the Coefficient of Determination of a Parabolic Fit</h1>
+    <p class="lead text-muted mb-4">Exponential interarrival times and Erlang arrival times of a simulated Poisson process, and R&sup2; of the least-squares parabola compared with the straight line</p>
+
+    <noscript><div class="alert alert-danger">This page needs JavaScript to compute its tables and charts.</div></noscript>
+    <div id="jsError" class="alert alert-danger d-none"></div>
+
+
+    <!-- ===== EXERCISE 1 ===== -->
+    <section class="mb-5">
+      <h2 class="h4">Exercise 1 &mdash; Arrival and Interarrival Times of a Poisson Process</h2>
+
+      <h3 class="h5">1.1 Definition and theoretical results</h3>
+      <p>
+        A <strong>Poisson process</strong> with rate &lambda; &gt; 0 is a counting process {N(t), t &ge; 0} with N(0) = 0, independent increments
+        (the counts in disjoint intervals are independent) and N(s + t) &minus; N(s) ~ Poisson(&lambda;t) for all s, t &ge; 0.
+        The <strong>arrival times</strong> and the <strong>interarrival times</strong> are
+      </p>
+      <div class="eq">
+        T<sub>k</sub> = inf{ t : N(t) &ge; k }, &nbsp;&nbsp; T<sub>0</sub> = 0, &nbsp;&nbsp;&nbsp; S<sub>k</sub> = T<sub>k</sub> &minus; T<sub>k&minus;1</sub>, &nbsp;&nbsp; k = 1, 2, &hellip; &nbsp;&nbsp;&nbsp; and &nbsp; {T<sub>k</sub> &le; t} = {N(t) &ge; k}
+      </div>
+      <p>The last identity says that the k-th arrival has occurred by time t exactly when at least k arrivals are counted in [0, t]. The two results to verify are:</p>
+      <div class="eq">
+        <strong>(A) Interarrival times.</strong> S<sub>1</sub>, S<sub>2</sub>, &hellip; are independent and S<sub>k</sub> ~ Exp(&lambda;):
+        &nbsp; f(s) = &lambda; e<sup>&minus;&lambda;s</sup>, &nbsp; F(s) = 1 &minus; e<sup>&minus;&lambda;s</sup>, &nbsp; E[S] = 1/&lambda;, &nbsp; Var S = 1/&lambda;&sup2; &nbsp; (s &ge; 0)<br>
+        <strong>(B) Arrival times.</strong> T<sub>k</sub> ~ Erlang(k, &lambda;), the Gamma distribution with integer shape k:
+        &nbsp; f<sub>k</sub>(t) = &lambda;<sup>k</sup> t<sup>k&minus;1</sup> e<sup>&minus;&lambda;t</sup> / (k &minus; 1)!, &nbsp;
+        F<sub>k</sub>(t) = 1 &minus; &sum;<sub>j=0</sub><sup>k&minus;1</sup> e<sup>&minus;&lambda;t</sup> (&lambda;t)<sup>j</sup>/j!, &nbsp; E[T<sub>k</sub>] = k/&lambda;, &nbsp; Var T<sub>k</sub> = k/&lambda;&sup2;
+      </div>
+      <div class="alert alert-secondary small">
+        <strong>Reading of the assignment.</strong> &ldquo;Distribution of the arrival times&rdquo; is read as the distribution of the k-th arrival time T<sub>k</sub> for fixed k (shown for several k).
+        Another common reading, the arrival times conditioned on N(t) = n (distributed as the order statistics of n uniform points on [0, t]), is not treated here.
+      </div>
+
+      <h3 class="h5">1.2 Proof of the theoretical results</h3>
+      <p><strong>Step 1 &mdash; first arrival.</strong> T<sub>1</sub> = S<sub>1</sub> exceeds t exactly when there is no arrival in [0, t]:</p>
+      <div class="eq">
+        P(S<sub>1</sub> &gt; t) = P(N(t) = 0) = e<sup>&minus;&lambda;t</sup> &nbsp;&nbsp; &rArr; &nbsp;&nbsp; F<sub>S<sub>1</sub></sub>(t) = 1 &minus; e<sup>&minus;&lambda;t</sup>, &nbsp; f<sub>S<sub>1</sub></sub>(t) = &lambda; e<sup>&minus;&lambda;t</sup>
+      </div>
+      <p><strong>Step 2 &mdash; distribution of T<sub>k</sub>.</strong> From {T<sub>k</sub> &le; t} = {N(t) &ge; k} and N(t) ~ Poisson(&lambda;t):</p>
+      <div class="eq">
+        F<sub>k</sub>(t) = P(N(t) &ge; k) = 1 &minus; &sum;<sub>j=0</sub><sup>k&minus;1</sup> e<sup>&minus;&lambda;t</sup> (&lambda;t)<sup>j</sup>/j!
+      </div>
+      <p>Differentiating term by term, for j &ge; 1</p>
+      <div class="eq">
+        d/dt [ e<sup>&minus;&lambda;t</sup> (&lambda;t)<sup>j</sup>/j! ] = &lambda; e<sup>&minus;&lambda;t</sup> (&lambda;t)<sup>j&minus;1</sup>/(j &minus; 1)! &minus; &lambda; e<sup>&minus;&lambda;t</sup> (&lambda;t)<sup>j</sup>/j!, &nbsp;&nbsp;&nbsp;
+        d/dt [ e<sup>&minus;&lambda;t</sup> ] = &minus;&lambda; e<sup>&minus;&lambda;t</sup>
+      </div>
+      <p>so the sum over j = 0, &hellip;, k &minus; 1 telescopes and only the last negative term survives:</p>
+      <div class="eq">
+        f<sub>k</sub>(t) = F<sub>k</sub>&prime;(t) = &lambda; e<sup>&minus;&lambda;t</sup> (&lambda;t)<sup>k&minus;1</sup>/(k &minus; 1)! = &lambda;<sup>k</sup> t<sup>k&minus;1</sup> e<sup>&minus;&lambda;t</sup>/(k &minus; 1)!, &nbsp;&nbsp; t &gt; 0
+      </div>
+      <p>
+        With &int;<sub>0</sub><sup>&infin;</sup> t<sup>m</sup> e<sup>&minus;&lambda;t</sup> dt = m!/&lambda;<sup>m+1</sup>: E[T<sub>k</sub>] = k!/((k &minus; 1)! &lambda;) = k/&lambda;,
+        E[T<sub>k</sub>&sup2;] = (k + 1)!/((k &minus; 1)! &lambda;&sup2;) = k(k + 1)/&lambda;&sup2;, hence Var T<sub>k</sub> = k/&lambda;&sup2;. This proves (B).
+      </p>
+      <p>
+        <strong>Step 3 &mdash; joint density of T<sub>1</sub>, &hellip;, T<sub>n</sub>.</strong> Fix 0 &lt; t<sub>1</sub> &lt; &hellip; &lt; t<sub>n</sub> and small h<sub>i</sub> &gt; 0 with disjoint intervals (t<sub>i</sub>, t<sub>i</sub> + h<sub>i</sub>].
+        Up to terms of higher order in the h<sub>i</sub>, the event {T<sub>i</sub> &isin; (t<sub>i</sub>, t<sub>i</sub> + h<sub>i</sub>] for all i} means: no arrival in the gaps between the intervals and exactly one arrival in each interval.
+        By independent increments the probabilities multiply; the exponents add up to the total length t<sub>n</sub> + h<sub>n</sub>:
+      </p>
+      <div class="eq">
+        P(&hellip;) &asymp; e<sup>&minus;&lambda;t<sub>1</sub></sup> &middot; &lambda;h<sub>1</sub>e<sup>&minus;&lambda;h<sub>1</sub></sup> &middot; e<sup>&minus;&lambda;(t<sub>2</sub> &minus; t<sub>1</sub> &minus; h<sub>1</sub>)</sup> &middot; &lambda;h<sub>2</sub>e<sup>&minus;&lambda;h<sub>2</sub></sup> &middot;&middot;&middot; = &lambda;<sup>n</sup> e<sup>&minus;&lambda;(t<sub>n</sub> + h<sub>n</sub>)</sup> h<sub>1</sub>&middot;&middot;&middot;h<sub>n</sub><br>
+        &rArr; &nbsp; f<sub>T<sub>1</sub>&hellip;T<sub>n</sub></sub>(t<sub>1</sub>, &hellip;, t<sub>n</sub>) = &lambda;<sup>n</sup> e<sup>&minus;&lambda;t<sub>n</sub></sup>, &nbsp;&nbsp; 0 &lt; t<sub>1</sub> &lt; &hellip; &lt; t<sub>n</sub>
+      </div>
+      <p>
+        <strong>Step 4 &mdash; interarrival times.</strong> The map s<sub>i</sub> = t<sub>i</sub> &minus; t<sub>i&minus;1</sub> is linear and triangular with unit diagonal, so its Jacobian is 1;
+        the region 0 &lt; t<sub>1</sub> &lt; &hellip; &lt; t<sub>n</sub> becomes s<sub>i</sub> &gt; 0, and t<sub>n</sub> = s<sub>1</sub> + &hellip; + s<sub>n</sub>:
+      </p>
+      <div class="eq">
+        f<sub>S<sub>1</sub>&hellip;S<sub>n</sub></sub>(s<sub>1</sub>, &hellip;, s<sub>n</sub>) = &lambda;<sup>n</sup> e<sup>&minus;&lambda;(s<sub>1</sub> + &hellip; + s<sub>n</sub>)</sup> = &prod;<sub>i=1</sub><sup>n</sup> &lambda; e<sup>&minus;&lambda;s<sub>i</sub></sup>, &nbsp;&nbsp; s<sub>i</sub> &gt; 0
+      </div>
+      <p>
+        The joint density factorises into n exponential densities, so the S<sub>i</sub> are independent Exp(&lambda;), with E[S] = 1/&lambda; and Var S = 1/&lambda;&sup2;. This proves (A). &#8718;
+        As a consistency check, T<sub>k</sub> = S<sub>1</sub> + &hellip; + S<sub>k</sub> is a sum of k independent Exp(&lambda;) variables, whose moment generating function (&lambda;/(&lambda; &minus; &theta;))<sup>k</sup>, &theta; &lt; &lambda;, is that of Erlang(k, &lambda;), in agreement with Step 2.
+      </p>
+
+      <h3 class="h5">1.3 Simulation</h3>
+      <p>
+        The process is simulated from its small-interval description, without generating exponential variables, so that the comparison with (A) and (B) is a genuine test:
+        time is divided into slots of width &delta; = p/&lambda;, and each slot independently contains one arrival with probability p = &lambda;&delta; = 0.001 (Bernoulli approximation; it converges to the Poisson process as &delta; &rarr; 0).
+        Each of the m paths runs until its n-th arrival, giving m values of every T<sub>k</sub>, k &le; n, and m&middot;n interarrival times.
+        The random numbers come from a seeded generator (mulberry32), so a given seed always gives the same result.
+      </p>
+      <p class="small text-muted">
+        Effect of the slots: an interarrival time is a geometric number of slots times &delta;, with mean exactly 1/&lambda;, variance (1 &minus; p)/&lambda;&sup2; and a distribution function within about p = 0.001 of the exponential one, below the Monte Carlo noise of the tables.
+      </p>
+      <div class="card mb-3">
+        <div class="card-body">
+          <div class="row g-3 align-items-end">
+            <div class="col-6 col-md-2">
+              <label for="seedInput" class="form-label">Seed</label>
+              <input id="seedInput" type="number" class="form-control" value="2026" step="1">
+            </div>
+            <div class="col-6 col-md-2">
+              <label for="lambdaInput" class="form-label">Rate &lambda;</label>
+              <input id="lambdaInput" type="number" class="form-control" value="2" step="0.5">
+            </div>
+            <div class="col-6 col-md-2">
+              <label for="nArrInput" class="form-label">Arrivals per path n</label>
+              <input id="nArrInput" type="number" class="form-control" value="10" step="1">
+            </div>
+            <div class="col-6 col-md-2">
+              <label for="mInput" class="form-label">Paths m</label>
+              <input id="mInput" type="number" class="form-control" value="2000" step="500">
+            </div>
+          </div>
+          <div class="row g-3 align-items-end mt-1">
+            <div class="col-auto"><button id="btnRun" type="button" class="btn btn-primary">Run</button></div>
+            <div class="col-auto"><button id="btnSeed" type="button" class="btn btn-outline-secondary">New random seed and run</button></div>
+            <div class="col-auto small text-muted" id="simStatus"></div>
+          </div>
+          <div id="simError" class="text-danger small mt-2 d-none"></div>
+        </div>
+      </div>
+      <p class="small text-muted">Accepted: 0 &lt; &lambda; &le; 100, 1 &le; n &le; 50, 100 &le; m &le; 20,000, with m&middot;n &le; 200,000.</p>
+
+      <h3 class="h5">1.4 Interarrival times: empirical against theoretical</h3>
+      <p>
+        All m&middot;n interarrival times are pooled (they are independent and identically distributed by (A)). The theoretical value is in brackets.
+        The Kolmogorov&ndash;Smirnov distance D = sup<sub>t</sub> |F<sub>emp</sub>(t) &minus; F(t)| is compared with its typical size under the theory, about 0.87/&radic;N for N values.
+      </p>
+      <div id="interTable" class="mb-2"></div>
+      <p class="small text-muted mb-3" id="interNote"></p>
+      <div class="row g-3 mb-3">
+        <div class="col-lg-6">
+          <canvas id="cvPaths" width="560" height="390" class="chart"></canvas>
+          <p class="small text-muted mt-2 mb-0"><strong>Sample paths of N(t).</strong> Each step is one arrival; the horizontal lengths of the steps are the interarrival times. On average the paths follow the line &lambda;t.</p>
+        </div>
+        <div class="col-lg-6">
+          <canvas id="cvInter" width="560" height="390" class="chart"></canvas>
+          <p class="small text-muted mt-2 mb-0"><strong>Interarrival times.</strong> The histogram, normalised as a density, follows &lambda;e<sup>&minus;&lambda;s</sup>: the most frequent values are the shortest, and the density halves every (ln 2)/&lambda;.</p>
+        </div>
+      </div>
+
+      <h3 class="h5">1.5 Arrival times: empirical against theoretical</h3>
+      <p>
+        For several k, the m simulated values of T<sub>k</sub> are compared with Erlang(k, &lambda;). The mean grows like k/&lambda; and the standard deviation only like &radic;k/&lambda;,
+        so the relative spread 1/&radic;k decreases and the distribution becomes more symmetric as k grows (Erlang(k, &lambda;) is approximately normal for large k by the central limit theorem).
+      </p>
+      <div id="arrTable" class="mb-2"></div>
+      <p class="small text-muted mb-3" id="arrNote"></p>
+      <div class="row g-3 mb-3">
+        <div class="col-lg-6">
+          <canvas id="cvArrPdf" width="560" height="390" class="chart"></canvas>
+          <p class="small text-muted mt-2 mb-0"><strong>Densities of T<sub>k</sub>.</strong> Histograms (solid) and Erlang densities (dashed). For k = 1 the density is the exponential one; for larger k it has a maximum at (k &minus; 1)/&lambda; and spreads out.</p>
+        </div>
+        <div class="col-lg-6">
+          <canvas id="cvArrCdf" width="560" height="390" class="chart"></canvas>
+          <p class="small text-muted mt-2 mb-0"><strong>Distribution functions of T<sub>k</sub>.</strong> Empirical (solid) and Erlang (dashed); the vertical gap between the two is what the KS distance measures.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== EXERCISE 2 ===== -->
+    <section class="mb-5">
+      <h2 class="h4">Exercise 2 &mdash; Regression with a Parabola and the Coefficient of Determination</h2>
+      <div class="alert alert-secondary small">
+        <strong>Reading of the assignment.</strong> &ldquo;The regression exercise&rdquo; is the least-squares exercise of HMWK 8 (same datasets), repeated with the model y = a + bx + cx&sup2;.
+        &ldquo;The Pearson correlation coefficient&rdquo; is read as r = r(x, y), whose square is R&sup2; of the straight line; Section 2.2 also shows that R&sup2; of the parabola is always the square of another Pearson coefficient, r(y, &ycirc;).
+      </div>
+
+      <h3 class="h5">2.1 Least-squares parabola</h3>
+      <p><strong>Problem.</strong> Find a, b, c that minimise</p>
+      <div class="eq">
+        SSE(a, b, c) = &sum;<sub>i=1</sub><sup>n</sup> (y<sub>i</sub> &minus; a &minus; b x<sub>i</sub> &minus; c x<sub>i</sub>&sup2;)&sup2;
+      </div>
+      <p><strong>Step 1 &mdash; normal equations.</strong> Setting &part;SSE/&part;a, &part;SSE/&part;b, &part;SSE/&part;c to zero (each derivative is &minus;2 &sum; (residual)&middot;(1, x<sub>i</sub> or x<sub>i</sub>&sup2;)):</p>
+      <div class="eq">
+        &sum; y<sub>i</sub> = n a + b &sum; x<sub>i</sub> + c &sum; x<sub>i</sub>&sup2;<br>
+        &sum; x<sub>i</sub>y<sub>i</sub> = a &sum; x<sub>i</sub> + b &sum; x<sub>i</sub>&sup2; + c &sum; x<sub>i</sub>&sup3;<br>
+        &sum; x<sub>i</sub>&sup2;y<sub>i</sub> = a &sum; x<sub>i</sub>&sup2; + b &sum; x<sub>i</sub>&sup3; + c &sum; x<sub>i</sub><sup>4</sup>
+      </div>
+      <p>
+        <strong>Step 2 &mdash; eliminating a.</strong> Write w<sub>i</sub> = x<sub>i</sub>&sup2;. The first equation divided by n gives a = y&#772; &minus; b x&#772; &minus; c w&#772;.
+        Substituting into the other two and using centred sums S<sub>uv</sub> = &sum; (u<sub>i</sub> &minus; u&#772;)(v<sub>i</sub> &minus; v&#772;), as in HMWK 8:
+      </p>
+      <div class="eq">
+        S<sub>xx</sub> b + S<sub>xw</sub> c = S<sub>xy</sub><br>
+        S<sub>xw</sub> b + S<sub>ww</sub> c = S<sub>wy</sub>
+      </div>
+      <p><strong>Step 3 &mdash; solution.</strong> With D = S<sub>xx</sub>S<sub>ww</sub> &minus; S<sub>xw</sub>&sup2; (Cramer&rsquo;s rule):</p>
+      <div class="eq">
+        <strong>c = (S<sub>xx</sub>S<sub>wy</sub> &minus; S<sub>xw</sub>S<sub>xy</sub>) / D, &nbsp;&nbsp; b = (S<sub>ww</sub>S<sub>xy</sub> &minus; S<sub>xw</sub>S<sub>wy</sub>) / D, &nbsp;&nbsp; a = y&#772; &minus; b x&#772; &minus; c w&#772;</strong>
+      </div>
+      <p>
+        <strong>Step 4 &mdash; existence and uniqueness.</strong> By the Cauchy&ndash;Schwarz inequality D &ge; 0, with D = 0 exactly when x<sub>i</sub>&sup2; is an affine function of x<sub>i</sub> on the data, that is when there are at most two distinct x values (a non-zero polynomial of degree 2 has at most two roots).
+        With at least three distinct x values the Hessian 2X<sup>T</sup>X (X with columns 1, x, x&sup2;) is positive definite, SSE is strictly convex and the solution is its unique minimum.
+        With c = 0 the problem reduces to the straight line of HMWK 8.
+        The code solves the same equations after centring and scaling x, which avoids the loss of precision of the raw sums &sum; x<sub>i</sub><sup>4</sup>.
+      </p>
+
+      <h3 class="h5">2.2 Coefficient of determination: parabola against straight line</h3>
+      <p>
+        <strong>Decomposition.</strong> The normal equations state that the residuals e<sub>i</sub> = y<sub>i</sub> &minus; &ycirc;<sub>i</sub> satisfy &sum; e<sub>i</sub> = &sum; e<sub>i</sub>x<sub>i</sub> = &sum; e<sub>i</sub>x<sub>i</sub>&sup2; = 0,
+        hence &sum; e<sub>i</sub>(&ycirc;<sub>i</sub> &minus; y&#772;) = 0 and the cross term vanishes in &sum; (y<sub>i</sub> &minus; y&#772;)&sup2; = &sum; (&ycirc;<sub>i</sub> &minus; y&#772; + e<sub>i</sub>)&sup2;:
+      </p>
+      <div class="eq">
+        SST = SSR + SSE, &nbsp;&nbsp; SST = &sum; (y<sub>i</sub> &minus; y&#772;)&sup2;, &nbsp; SSR = &sum; (&ycirc;<sub>i</sub> &minus; y&#772;)&sup2;, &nbsp;&nbsp;&nbsp;
+        <strong>R&sup2; = SSR/SST = 1 &minus; SSE/SST &isin; [0, 1]</strong>
+      </div>
+      <p>The same holds for the straight line. Both models contain the constant term, which is what makes &sum; e<sub>i</sub> = 0 and the decomposition exact.</p>
+
+      <p><strong>Property 1 &mdash; R&sup2; is always a squared correlation, but not always r(x, y)&sup2;.</strong> Since &sum; (y<sub>i</sub> &minus; y&#772;)(&ycirc;<sub>i</sub> &minus; y&#772;) = &sum; (&ycirc;<sub>i</sub> &minus; y&#772; + e<sub>i</sub>)(&ycirc;<sub>i</sub> &minus; y&#772;) = SSR,</p>
+      <div class="eq">
+        r(y, &ycirc;)&sup2; = SSR&sup2; / (SST &middot; SSR) = SSR/SST = R&sup2;
+      </div>
+      <p>
+        For the straight line &ycirc; = a + bx is an affine function of x, so r(y, &ycirc;) = &plusmn;r(x, y) and R&sup2;<sub>line</sub> = r&sup2; (HMWK 8).
+        For the parabola &ycirc; = a + bx + cx&sup2; is not affine in x when c &ne; 0: R&sup2;<sub>par</sub> is the square of the correlation between y and the fitted values (the multiple correlation coefficient), not of r(x, y).
+      </p>
+
+      <p><strong>Property 2 &mdash; R&sup2;<sub>par</sub> &ge; r&sup2;.</strong> The line is the parabola with c = 0, so the minimum of SSE over (a, b, c) is not larger than over (a, b): SSE<sub>par</sub> &le; SSE<sub>line</sub>, and with the same SST, R&sup2;<sub>par</sub> &ge; R&sup2;<sub>line</sub> = r&sup2;.</p>
+
+      <p>
+        <strong>Property 3 &mdash; the exact gain.</strong> Let e<sub>i</sub> be the residuals of the straight line (y on 1, x) and v<sub>i</sub> the residuals of the regression of w<sub>i</sub> = x<sub>i</sub>&sup2; on 1, x.
+        The vector v is orthogonal to 1 and x, and x&sup2; = v + (affine function of x), so the parabola&rsquo;s fitted values are the line&rsquo;s fitted values plus the projection of y on v, and the coefficient of v is the coefficient c of x&sup2;.
+        Since the line&rsquo;s fitted values are orthogonal to v, &sum; y<sub>i</sub>v<sub>i</sub> = &sum; e<sub>i</sub>v<sub>i</sub>, and
+      </p>
+      <div class="eq">
+        c = &sum; e<sub>i</sub>v<sub>i</sub> / &sum; v<sub>i</sub>&sup2;, &nbsp;&nbsp;&nbsp;
+        SSE<sub>par</sub> = &sum; (e<sub>i</sub> &minus; c v<sub>i</sub>)&sup2; = SSE<sub>line</sub> &minus; c&sup2; &sum; v<sub>i</sub>&sup2;<br>
+        <strong>R&sup2;<sub>par</sub> &minus; r&sup2; = c&sup2; &sum; v<sub>i</sub>&sup2; / SST</strong>
+      </div>
+      <p><strong>When does R&sup2;<sub>par</sub> coincide with r&sup2;?</strong> With at least three distinct x values, &sum; v<sub>i</sub>&sup2; &gt; 0, so</p>
+      <div class="eq">
+        R&sup2;<sub>par</sub> = r(x, y)&sup2; &nbsp; &hArr; &nbsp; c = 0 &nbsp; &hArr; &nbsp; &sum; e<sub>i</sub> x<sub>i</sub>&sup2; = 0 &nbsp; (the residuals of the line are uncorrelated with x&sup2;)
+      </div>
+      <ul>
+        <li><strong>In a sample</strong> this holds exactly in particular cases: the points lie on a straight line (both values are 1), or the data are built so that the residuals of the line are orthogonal to x&sup2;. With continuous noise c = 0 has probability 0, so in practice R&sup2;<sub>par</sub> &gt; r&sup2;.</li>
+        <li><strong>In the population</strong> the two coincide when the best quadratic predictor has no x&sup2; term, for example when E[Y | X] is linear in X (bivariate normal data). In a sample the gain is then small but positive, of order (1 &minus; r&sup2;)/n: under the normal linear model its expected value is about (1 &minus; &rho;&sup2;)/(n &minus; 2), and it vanishes as n grows.</li>
+        <li><strong>With curvature</strong> the gain can be large: for Y = X&sup2; + noise with X symmetric, r is close to 0 while the parabola explains most of the variance.</li>
+      </ul>
+      <p>
+        <strong>Adjusted R&sup2;.</strong> Because R&sup2; never decreases when a term is added, the comparison of models with different numbers of terms uses
+        R&sup2;<sub>adj</sub> = 1 &minus; (1 &minus; R&sup2;)(n &minus; 1)/(n &minus; p &minus; 1), with p = 1 for the line and p = 2 for the parabola; it increases only if the added term reduces SSE by more than its share of the degrees of freedom.
+      </p>
+
+      <h3 class="h5">2.3 Straight line and parabola on a dataset</h3>
+      <p>
+        Choose a dataset or paste any dataset of two variables in the text box (one pair <code>x, y</code> per line; lines starting with # are ignored); editing the box switches the choice to <em>Custom</em>.
+        The datasets are those of HMWK 8; the simulated ones use the seeded generator:
+      </p>
+      <ul class="small">
+        <li><em>Bivariate normal:</em> X ~ N(5, 2&sup2;), Y ~ N(10, 3&sup2;), correlation &rho;: E[Y | X] is linear, so the population gain of the parabola is 0.</li>
+        <li><em>Quadratic relation:</em> X ~ N(0, 1), Y = X&sup2; + 0.5&epsilon; with &epsilon; ~ N(0, 1): population correlation 0, strong curvature.</li>
+        <li><em>Anscombe&rsquo;s quartet I&ndash;IV:</em> four published datasets with almost the same straight line and r &asymp; 0.816. Dataset IV has only two distinct x values, so its parabola is not defined.</li>
+      </ul>
+      <div class="card mb-3">
+        <div class="card-body">
+          <div class="row g-3 align-items-end">
+            <div class="col-md-4">
+              <label for="presetSelect" class="form-label">Dataset</label>
+              <select id="presetSelect" class="form-select">
+                <option value="normal">Simulated: bivariate normal</option>
+                <option value="quad" selected>Simulated: quadratic relation</option>
+                <option value="ans1">Anscombe&rsquo;s quartet I</option>
+                <option value="ans2">Anscombe&rsquo;s quartet II</option>
+                <option value="ans3">Anscombe&rsquo;s quartet III</option>
+                <option value="ans4">Anscombe&rsquo;s quartet IV</option>
+                <option value="custom">Custom (text box)</option>
+              </select>
+            </div>
+            <div class="col-6 col-md-2">
+              <label for="regSeed" class="form-label">Seed</label>
+              <input id="regSeed" type="number" class="form-control" value="2026" step="1">
+            </div>
+            <div class="col-6 col-md-2">
+              <label for="nInput" class="form-label">Size n</label>
+              <input id="nInput" type="number" class="form-control" value="50" step="10">
+            </div>
+            <div class="col-6 col-md-2">
+              <label for="rhoInput" class="form-label">Correlation &rho;</label>
+              <input id="rhoInput" type="number" class="form-control" value="0.7" step="0.05">
+            </div>
+          </div>
+          <div class="row g-3 mt-1">
+            <div class="col-12">
+              <label for="dataInput" class="form-label">Data (x, y)</label>
+              <textarea id="dataInput" class="form-control font-monospace small" rows="6" spellcheck="false"></textarea>
+            </div>
+          </div>
+          <div class="row g-3 align-items-end mt-1">
+            <div class="col-auto"><button id="btnReg" type="button" class="btn btn-primary">Run</button></div>
+            <div class="col-auto"><button id="btnRegSeed" type="button" class="btn btn-outline-secondary">New random seed and run</button></div>
+            <div class="col-auto small text-muted" id="regStatus"></div>
+          </div>
+          <div id="regError" class="text-danger small mt-2 d-none"></div>
+        </div>
+      </div>
+      <p class="small text-muted">Seed, size n and correlation &rho; are used only by the simulated datasets. Accepted: 4 to 10,000 pairs, with at least three distinct x values and y not constant.</p>
+
+      <h4 class="h6">The two fitted models</h4>
+      <div id="fitTable" class="mb-3"></div>
+      <h4 class="h6">Verification of the identities of Section 2.2</h4>
+      <div id="checkTable" class="mb-2"></div>
+      <p class="small text-muted mb-3">
+        The identities are algebraic, so the differences are of the order of the floating-point rounding error; the last row is not an identity and is zero only when c = 0.
+      </p>
+      <div class="row g-3 mb-3">
+        <div class="col-lg-6">
+          <canvas id="cvFit" width="560" height="390" class="chart"></canvas>
+          <p class="small text-muted mt-2 mb-0"><strong>Data, straight line and parabola.</strong> When the relation is curved the line misses the systematic part of the variation, which the parabola captures; when it is linear the two curves almost coincide over the range of the data.</p>
+        </div>
+        <div class="col-lg-6">
+          <canvas id="cvRes" width="560" height="390" class="chart"></canvas>
+          <p class="small text-muted mt-2 mb-0"><strong>Residuals against x.</strong> A U-shaped or arch-shaped pattern in the residuals of the line is the curvature that the term cx&sup2; removes; the residuals of the parabola show no such pattern when the model is adequate.</p>
+        </div>
+      </div>
+
+      <h3 class="h5">2.4 Comparison on several datasets</h3>
+      <p>
+        The table repeats the comparison on every dataset of the list (the simulated ones with the current seed, n and &rho;, and the custom data when selected).
+        The Anscombe datasets, with the same r&sup2;, separate clearly once the parabola is fitted: the curved dataset II is described almost exactly by a parabola, while for I and III the gain is small.
+      </p>
+      <div id="multiTable" class="mb-3"></div>
+    </section>
+
+    <!-- ===== DISCUSSION ===== -->
+    <section class="mb-5">
+      <h2 class="h4">Discussion</h2>
+      <div class="card">
+        <div class="card-body">
+
+      <h3 class="h6 mt-3">How do the empirical distributions of the arrival and interarrival times compare with the theoretical ones?</h3>
+      <p>
+        They agree within the Monte Carlo error. In the current run the pooled interarrival times have mean <span id="dMeanS"></span> against 1/&lambda; = <span id="dMeanSth"></span> and a KS distance <span id="dKsS"></span>, of the size expected from sampling alone (<span id="dKsSth"></span>);
+        the arrival times T<sub>k</sub> match the Erlang means k/&lambda; and variances k/&lambda;&sup2;, and their KS distances are of the typical size 0.87/&radic;m (Sections 1.4&ndash;1.5).
+        The simulation uses only independent slots with a small arrival probability, so the exponential and Erlang shapes are an outcome, not an input; the slot width adds an error of about 0.1%, much smaller than the sampling error.
+      </p>
+
+      <h3 class="h6 mt-3">Why are the interarrival times exponential and the arrival times Erlang?</h3>
+      <p>
+        The k-th arrival has occurred by time t exactly when N(t) &ge; k, so F<sub>k</sub>(t) is a Poisson tail probability, whose derivative telescopes to the Erlang density.
+        Independent increments make the joint density of T<sub>1</sub>, &hellip;, T<sub>n</sub> equal to &lambda;<sup>n</sup>e<sup>&minus;&lambda;t<sub>n</sub></sup>, which in the interarrival variables factorises into independent exponential densities (Section 1.2).
+      </p>
+
+      <h3 class="h6 mt-3">How does R&sup2; of the parabola differ from the linear case?</h3>
+      <p>
+        Both are SSR/SST with SST = SSR + SSE, but for the line R&sup2; = r(x, y)&sup2; measures linear association only and is symmetric in x and y, while for the parabola R&sup2; = r(y, &ycirc;)&sup2; measures how well a quadratic function of x predicts y.
+        R&sup2;<sub>par</sub> is never smaller than r&sup2;, the gain is exactly c&sup2;&sum;v<sub>i</sub>&sup2;/SST, and since an added term can only increase R&sup2;, models with different numbers of terms are compared through the adjusted R&sup2;.
+        For the current dataset of Section 2.3, r&sup2; = <span id="dR2lin"></span> and R&sup2;<sub>par</sub> = <span id="dR2par"></span>; on the quadratic relation the line explains almost nothing while the parabola explains most of the variance (Section 2.4).
+      </p>
+
+      <h3 class="h6 mt-3">Does R&sup2; coincide with the square of the Pearson correlation coefficient, and under what conditions?</h3>
+      <p>
+        For the straight line always. For the parabola, R&sup2; equals r(x, y)&sup2; if and only if the fitted coefficient c is 0, that is when the residuals of the line are uncorrelated with x&sup2;: exactly for collinear or specially constructed data, approximately when E[Y | X] is linear (the bivariate normal dataset gives a gain of order 1/n).
+        In every case R&sup2; of the parabola is the square of a different Pearson coefficient, the one between y and the fitted values &ycirc; (Section 2.2), and the table of Section 2.3 verifies both statements to rounding error.
+      </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== KEY TAKEAWAYS ===== -->
+    <section class="mb-5">
+      <h2 class="h4">Key takeaways</h2>
+      <div class="card">
+        <div class="card-body">
+          <ul class="mb-0">
+            <li><strong>Interarrival times.</strong> In a Poisson process with rate &lambda; they are independent Exp(&lambda;), with mean 1/&lambda;.</li>
+            <li><strong>Arrival times.</strong> T<sub>k</sub> ~ Erlang(k, &lambda;), with mean k/&lambda; and variance k/&lambda;&sup2;, because {T<sub>k</sub> &le; t} = {N(t) &ge; k}.</li>
+            <li><strong>Simulation.</strong> Independent short slots with arrival probability &lambda;&delta; reproduce both distributions within the Monte Carlo error.</li>
+            <li><strong>R&sup2; of the parabola.</strong> R&sup2; = SSR/SST = r(y, &ycirc;)&sup2; &ge; r(x, y)&sup2;, with gain c&sup2;&sum;v<sub>i</sub>&sup2;/SST.</li>
+            <li><strong>Coincidence with r&sup2;.</strong> Only when c = 0; with curved data the gap can be close to 1, and adjusted R&sup2; is needed to compare models of different size.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== REFERENCES ===== -->
+    <section class="mb-5">
+      <h2 class="h4">References</h2>
+      <p class="small text-muted">
+        The two exercises come from the assignment; the datasets of Exercise 2 are those of HMWK 8. All simulations, tables, charts and checks on this page are computed by the code in your browser.
+        The proofs and the comparisons are the author&rsquo;s own analysis; the sources below support the definitions and the standard results. All are secondary sources (course notes and online lessons).
+      </p>
+
+      <h3 class="h6 mt-3">Poisson process</h3>
+      <ul class="small">
+        <li class="mb-2 text-break">R. G. Gallager, <em>Discrete Stochastic Processes</em>, draft of the 2nd edition, Chapter 2 &ldquo;Poisson processes&rdquo; (interarrival times, Erlang density of the arrival epochs, relation to the Bernoulli process), MIT OpenCourseWare 6.262, 2011. <a href="https://www.ocw.mit.edu/courses/6-262-discrete-stochastic-processes-spring-2011/resources/mit6_262s11_chap02" target="_blank" rel="noopener">https://www.ocw.mit.edu/courses/6-262-discrete-stochastic-processes-spring-2011/resources/mit6_262s11_chap02</a></li>
+        <li class="mb-2 text-break">R. G. Gallager, <em>Lecture 4: Poisson (the perfect arrival process)</em>, slides, MIT OpenCourseWare 6.262, 2011. <a href="https://www.ocw.mit.edu/courses/6-262-discrete-stochastic-processes-spring-2011/resources/lecture-4-poisson-the-perfect-arrival-process" target="_blank" rel="noopener">https://www.ocw.mit.edu/courses/6-262-discrete-stochastic-processes-spring-2011/resources/lecture-4-poisson-the-perfect-arrival-process</a></li>
+      </ul>
+
+      <h3 class="h6 mt-3">Polynomial regression and the coefficient of determination</h3>
+      <ul class="small">
+        <li class="mb-2 text-break">Penn State Department of Statistics, <em>STAT 501 Regression Methods</em>, Lesson 1.5 &ldquo;The Coefficient of Determination, R&sup2;&rdquo;. <a href="https://online.stat.psu.edu/stat501/book/export/html/890" target="_blank" rel="noopener">https://online.stat.psu.edu/stat501/book/export/html/890</a></li>
+        <li class="mb-2 text-break">Penn State Department of Statistics, <em>STAT 501 Regression Methods</em>, Lesson 9.7 &ldquo;Polynomial Regression&rdquo;. <a href="https://online.stat.psu.edu/stat501/book/export/html/962" target="_blank" rel="noopener">https://online.stat.psu.edu/stat501/book/export/html/962</a></li>
+      </ul>
+
+      <h3 class="h6 mt-3">Data</h3>
+      <ul class="small">
+        <li class="mb-2 text-break">R Core Team, <em>anscombe: Anscombe&rsquo;s Quartet of &lsquo;Identical&rsquo; Simple Linear Regressions</em>, documentation of the R package datasets (original source: F. J. Anscombe, Graphs in statistical analysis, The American Statistician 27, 17&ndash;21, 1973). <a href="https://search.r-project.org/R/refmans/datasets/html/anscombe.html" target="_blank" rel="noopener">https://search.r-project.org/R/refmans/datasets/html/anscombe.html</a></li>
+      </ul>
+    </section>
+
+  </main>
+
+  <footer class="bg-light border-top py-3 mt-auto">
+    <div class="container text-center text-muted small">
+      &copy; <span id="anno"></span> Vincenzo &middot; Homework
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="../assets/js/main.js"></script>
+  <script src="script.js"></script>
+  <script>
+    window.addEventListener("load", function () {
+      if (typeof init !== "function") {
+        var box = document.createElement("div");
+        box.className = "alert alert-danger m-3";
+        box.textContent = "script.js did not load or contains an error. Open the browser console (F12) for details.";
+        document.body.prepend(box);
+      }
+    });
+  </script>
+</body>
+</html>
