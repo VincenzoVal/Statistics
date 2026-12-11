@@ -53,11 +53,7 @@
         The page offers both choices; the default is the Gaussian one.
         Each slot then updates the two processes with the <em>same</em> increment &Delta;W<sub>k</sub>, so that the differences between their trajectories come from the models and not from the noise.
       </p>
-      <div class="alert alert-secondary small">
-        <strong>Reading of the assignment.</strong> &ldquo;The previous simulation&rdquo; is taken to be the slot simulation of Exercise 1 of HMWK 9, the last process simulated in this series.
-        The modification keeps its structure (time grid, one independent random increment per slot, seeded generator, m paths) and replaces the Bernoulli arrival with a Brownian increment.
-        An alternative reading would start from the random walks of HMWK 3; the &plusmn;1 option of the simulation below corresponds to that construction.
-      </div>
+
 
       <h3 class="h5">1.2 The two models, their solutions and their moments</h3>
       <p><strong>Geometric Brownian motion (GBM)</strong>, with drift &mu;, volatility &sigma;<sub>S</sub> &gt; 0 and S(0) = S<sub>0</sub> &gt; 0, and the <strong>Ornstein&ndash;Uhlenbeck process (OU)</strong>, with reversion speed &theta; &gt; 0, long-run mean x&#772; and volatility &sigma;<sub>X</sub> &gt; 0:</p>
@@ -263,10 +259,6 @@
         For k = 1 this is the classical Poisson limit of the binomial distribution; it is also how the slot simulation of HMWK 9 produces Poisson counts, with n = t/&delta; slots and &lambda;<sub>1</sub> = &lambda;t.
         A security example: n hosts, each independently hit by attack type i with probability &lambda;<sub>i</sub>/n; for large n the numbers of hosts hit by each type are approximately independent Poisson counts.
       </p>
-      <div class="alert alert-secondary small">
-        <strong>Reading of the assignment.</strong> The k counts of the rare categories converge to independent Poisson laws; the residual count X<sub>0</sub> = n &minus; s grows without bound and has no limit.
-        If instead all the probabilities stayed fixed as n grows, the standardised counts would converge to a normal law (central limit theorem), not to a Poisson law: keeping &lambda; fixed is what makes the categories rare.
-      </div>
 
       <h3 class="h5">2.2 Proof of the limit</h3>
       <p><strong>Step 1 &mdash; substitution.</strong> Fix x<sub>1</sub>, &hellip;, x<sub>k</sub> (so s is fixed) and take n &gt; s. With p<sub>i</sub> = &lambda;<sub>i</sub>/n, rearrange the probability into four factors:</p>
@@ -493,15 +485,12 @@
     <section class="mb-5">
       <h2 class="h4">References</h2>
       <p class="small text-muted">
-        The three exercises, the request to modify the previous simulation and the parameter &lambda; of the Poisson limit come from the assignment; the simulation scheme is that of HMWK 9.
-        All paths, tables, distances and charts on this page are computed by the code in your browser. The derivations, the choice of default parameters, the coupling bound for the multinomial case and the discussion are the author&rsquo;s own analysis;
-        the sources below support the definitions, the solution formulas and the classical results.
+        The sources below support the definitions, the solution formulas and the classical results.
       </p>
 
       <h3 class="h6 mt-3">Stochastic differential equations and their simulation</h3>
       <ul class="small">
         <li class="mb-2 text-break">D. J. Higham, <em>An Algorithmic Introduction to Numerical Simulation of Stochastic Differential Equations</em>, SIAM Review 43(3), 525&ndash;546, 2001 (Euler&ndash;Maruyama method, strong and weak convergence, the linear SDE of geometric Brownian motion). <a href="https://webhomes.maths.ed.ac.uk/~dhigham/Publications/P42.pdf" target="_blank" rel="noopener">https://webhomes.maths.ed.ac.uk/~dhigham/Publications/P42.pdf</a></li>
-        <li class="mb-2 text-break">K. Sigman, <em>Geometric Brownian motion</em>, lecture notes, Columbia University, 2012 (log-normal distribution, mean and variance). The notes write S(t) = S<sub>0</sub>e<sup>X(t)</sup> with &mu; the drift of ln S, so their mean reads S<sub>0</sub>e<sup>(&mu; + &sigma;&sup2;/2)t</sup>; with the SDE parameters of this page it is S<sub>0</sub>e<sup>&mu;t</sup>. <a href="https://columbia.edu/~ks20/4404-16-Fall/Notes-GBM.pdf" target="_blank" rel="noopener">https://columbia.edu/~ks20/4404-16-Fall/Notes-GBM.pdf</a></li>
         <li class="mb-2 text-break">M. Lorig, <em>An Introduction to Applied Probability and Stochastic Processes (Open Lecture Notes)</em>, University of Washington, version 1.70, 2026, Section 13.5.2 (exact simulation of the Ornstein&ndash;Uhlenbeck process). <a href="https://arxiv.org/abs/2611.10948" target="_blank" rel="noopener">https://arxiv.org/abs/2611.10948</a></li>
       </ul>
 
@@ -512,13 +501,9 @@
 
       <h3 class="h6 mt-3">Inequalities</h3>
       <ul class="small">
-        <li class="mb-2 text-break">A. R. Meyer, R. Nagpal, <em>Deviation from the Mean</em>, Course Notes 13&ndash;14, MIT 6.042J/18.062J Mathematics for Computer Science, 2002 (Markov&rsquo;s theorem and Chebyshev&rsquo;s theorem with proofs). <a href="https://dspace.mit.edu/bitstream/handle/1721.1/70477/6-042j-fall-2002/contents/readings/ln1314.pdf" target="_blank" rel="noopener">https://dspace.mit.edu/bitstream/handle/1721.1/70477/6-042j-fall-2002/contents/readings/ln1314.pdf</a></li>
+        <li class="mb-2 text-break">E. Lehman, F. T. Leighton, A. R. Meyer, <em>Mathematics for Computer Science</em>, MIT OpenCourseWare 6.042J, Spring 2015, Chapter 19 &ldquo;Deviation from the Mean&rdquo;, Sections 19.1&ndash;19.2 (Markov&rsquo;s theorem with proof; Chebyshev&rsquo;s theorem obtained from Markov&rsquo;s bound applied to the squared deviation). Chapter PDF listed under session 33 of the readings page. <a href="https://www.ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-spring-2015/pages/readings" target="_blank" rel="noopener">https://www.ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-spring-2015/pages/readings</a></li>
       </ul>
 
-      <h3 class="h6 mt-3">Previous homework</h3>
-      <ul class="small">
-        <li class="mb-2 text-break">Vincenzo, <em>HMWK 9 &mdash; The Poisson Process and the Coefficient of Determination of a Parabolic Fit</em>, 2026 (slot simulation modified in Exercise 1). <a href="../homework09/">../homework09/</a></li>
-      </ul>
     </section>
 
   </main>
